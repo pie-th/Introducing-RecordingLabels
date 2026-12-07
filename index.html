@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#30260E" />
+  <title>Recording Labels</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <!-- Adobe Fonts web project embed code goes here, e.g.
+       <link rel="stylesheet" href="https://use.typekit.net/XXXXXXX.css"> -->
+  <style>
+/* ------------------------------------------------------------------
+   Recording Labels — Intro audio landing page
+   Built from Figma page "INTRO AUDIO - INTERFACE" (430 × 932 frames).
+   All positions below are the Figma values in px; the whole 430 × 932
+   stage is scaled to fit any screen by the script at the bottom.
+------------------------------------------------------------------- */
+
+/* Fonts: Archetype, Typeka, Mr Eaves Mod OT and Arial Narrow.
+   They load from your Adobe Fonts web project (embed link in <head>).
+   If Adobe lists different CSS names, update the --f-* variables below. */
+
+:root {
+  --bg: #30260E;
+  --sage: #D2DEBB;      /* main text / current sentence */
+  --sage-dim: #808773;  /* other sentences in full transcript */
+  --lilac: #E5E1E6;     /* intro text, Welcome, timer */
+
+  --f-archetype: "Archetype", Georgia, "Times New Roman", serif;
+  --f-typeka: "Typeka", "Courier New", Courier, monospace;
+  --f-mreaves: "Mr Eaves Mod OT", "Gill Sans", "Gill Sans MT", "Helvetica Neue", sans-serif;
+  --f-narrow: "Arial Narrow", Arial, sans-serif;
+
+  --fade: 0.8s;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 430 × 932 design stage, scaled + centred by script.js */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 430px;
+  height: 932px;
+  transform-origin: 50% 50%;
+  transform: translate(-50%, -50%) scale(var(--scale, 1));
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--fade) ease, visibility 0s linear var(--fade);
+}
+.screen.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--fade) ease, visibility 0s;
+}
+
+button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+button:focus { outline: none; }
+button:focus-visible { outline: 1px dashed var(--sage); outline-offset: 4px; }
+
+img { display: block; user-select: none; -webkit-user-drag: none; }
+
+/* ---------- Shared header logo ---------- */
+.logo-small {
+  position: absolute;
+  left: 50%;
+  top: -11px;
+  width: 136px;
+  height: 121px;
+  transform: translateX(-50%);
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* ---------- Player ---------- */
+#s-player .logo-small {
+  left: calc(50% + 0.5px);
+  top: 35px;
+  width: 163px;
+  height: 145px;
+}
+.circle {
+  position: absolute;
+  /* 384px ellipse; the exported SVG is 386px with a tiny overhang */
+  left: 22.39px;
+  top: 246.31px;
+  width: 386px;
+  height: 386px;
+  pointer-events: none;
+}
+
+.circle-text {
+  position: absolute;
+  left: 50%;
+  width: max-content;
+  min-width: 170px;
+  /* centred in the circle (circle centre y = 247 + 192) */
+  top: 439px;
+  transform: translate(-50%, -50%);
+  font-family: var(--f-archetype);
+  font-size: 20px;
+  line-height: 1.13;
+  color: var(--sage);
+  text-align: center;
+  pointer-events: none;
+}
+.circle-text .line {
+  display: block;
+  white-space: nowrap;
+  width: max-content;
+  margin: 0 auto;
+  will-change: clip-path;
+}
+/* greeting + prompt shown in the circle before the story starts */
+.circle-intro {
+  position: absolute;
+  left: 50%;
+  top: 439px;
+  transform: translate(-50%, -50%);
+  font-family: var(--f-narrow);
+  font-stretch: condensed;
+  font-size: 20px;
+  line-height: 1.13;
+  color: var(--lilac);
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.circle-intro .line { display: block; }
+.circle-intro .ch { opacity: 0; }
+
+.measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  left: 0; top: 0;
+  width: 170px;
+  font-family: var(--f-archetype);
+  font-size: 20px;
+  line-height: 1.13;
+}
+
+.icon-btn {
+  position: absolute;
+  padding: 10px;            /* larger tap area, icon stays in place */
+  margin: -10px;
+}
+.icon-btn img { width: 100%; height: 100%; }
+.expand   { left: 368px; top: 247px; width: 41px; height: 41px; }
+.contract { left: 363px; top: 60px; width: 46px; height: 46px; }
+
+.chapter,
+.time {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  line-height: normal;
+  white-space: nowrap;
+}
+.chapter {
+  top: 664px;
+  font-family: var(--f-narrow);
+  font-stretch: condensed;
+  font-size: 20px;
+  color: var(--lilac);
+}
+.time {
+  top: 689px;
+  font-family: var(--f-mreaves);
+  font-size: 16px;
+  color: #AA6372;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 25px pink dot */
+.dot {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+}
+
+/* Progress: pink dot travels clockwise around the circle, 360° over the audio */
+.dot-pink {
+  left: 0;
+  top: 0;
+  will-change: transform;
+  pointer-events: none;
+  z-index: 2;
+}
+/* invisible ring-shaped touch area for dragging the dot around the circle */
+.ring-hit {
+  position: absolute;
+  left: 0; top: 0;
+  width: 430px;
+  height: 932px;
+  pointer-events: none;
+}
+.ring-hit:focus { outline: none; }
+
+/* Play / Pause text button with hand-drawn underline */
+.play-btn {
+  position: absolute;
+  left: 50%;
+  top: 802px;               /* Play: text 802 → line 832 */
+  transform: translateX(-50%);
+  padding: 0 0 8px;
+}
+#s-full .play-btn { top: 841px; }
+.play-btn .label {
+  display: block;
+  font-family: var(--f-typeka);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.13;
+  color: var(--sage);
+  text-align: center;
+  white-space: nowrap;
+}
+.play-btn .ul {
+  position: absolute;
+  left: 50%;
+  top: 28px;          /* text top 741 → line 771 (play) / 740 → 770 (pause) */
+  transform: translateX(-50%);
+  height: 2px;
+}
+.play-btn .ul-play  { width: 50px; }
+.play-btn .ul-pause { width: 62px; display: none; }
+#s-full .play-btn.is-playing { top: 841px; }
+.play-btn.is-playing .ul-play  { display: none; }
+.play-btn.is-playing .ul-pause { display: block; }
+
+/* ---------- Full transcript ---------- */
+.full-text {
+  position: absolute;
+  left: calc(50% - 164px);
+  top: calc(50% - 325px);   /* 141px */
+  width: 329px;
+  height: 621px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  font-family: var(--f-archetype);
+  font-size: 20px;
+  line-height: 1.13;
+  color: var(--sage-dim);
+  word-break: break-word;
+}
+.full-text::-webkit-scrollbar { display: none; }
+/* letter-by-letter highlight: each letter softens from dim to bright */
+.full-text .ch { transition: color 0.5s ease-out; }
+.full-text .ch.on { color: var(--sage); }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --fade: 0.01s; }
+}
+#s-player { touch-action: none; }
+
+</style>
+</head>
+<body>
+  <main id="stage" aria-live="off">
+
+    <!-- Player: circle with transcript -->
+    <section class="screen" id="s-player" aria-hidden="true">
+      <img class="logo-small" src="assets/logo.png?v=2" alt="Recording Labels" />
+
+      <img class="circle" src="assets/circle.svg" alt="" />
+      <div class="circle-text" id="circleText" aria-hidden="true"></div>
+      <div class="circle-intro" id="circleIntro" aria-live="polite"></div>
+
+      <button class="icon-btn expand" id="btnExpand" type="button" aria-label="Show full transcript">
+        <img src="assets/expand.png" alt="" />
+      </button>
+
+      <p class="chapter">Welcome</p>
+      <p class="time" id="time">0:00 / 1:28</p>
+
+      <img class="dot dot-pink" id="dotPink" src="assets/dot-pink.svg" alt="" />
+      <div class="ring-hit" id="scrub" role="slider" aria-label="Seek" tabindex="0"
+           aria-valuemin="0" aria-valuemax="88" aria-valuenow="0"></div>
+
+      <button class="play-btn" id="btnPlay" type="button">
+        <span class="label">Play</span>
+        <img class="ul ul-play" src="assets/underline-play.svg" alt="" />
+        <img class="ul ul-pause" src="assets/underline-pause.svg" alt="" />
+      </button>
+    </section>
+
+    <!-- Full transcript -->
+    <section class="screen" id="s-full" aria-hidden="true">
+
+      <button class="icon-btn contract" id="btnContract" type="button" aria-label="Back to player">
+        <img src="assets/contract.png" alt="" />
+      </button>
+
+      <div class="full-text" id="fullText"></div>
+
+      <button class="play-btn" id="btnPlayFull" type="button">
+        <span class="label">Play</span>
+        <img class="ul ul-play" src="assets/underline-play.svg" alt="" />
+        <img class="ul ul-pause" src="assets/underline-pause.svg" alt="" />
+      </button>
+    </section>
+
+  </main>
+
+  <audio id="audio" src="assets/intro-audio.mp3?v=2" preload="auto" playsinline></audio>
+
+  <script>
+/* Sentence + word timings (seconds) for assets/intro-audio.mp3
+   (voice + vinyl mix; voice starts 0.267 s into the file).
+   words: [text, start, end] */
+window.TRANSCRIPT = [{"text":"When I was little, I was a fun, brave girl.","start":0.43,"end":3.28,"words":[["When",0.43,0.57],["I",0.58,0.72],["was",0.73,0.98],["little,",0.99,1.36],["I",1.37,1.45],["was",1.46,1.7],["a",1.71,1.75],["fun,",1.76,2.43],["brave",2.59,2.88],["girl.",2.89,3.28]]},{"text":"The girl who had the courage to be weird and whimsical.","start":3.9,"end":7.22,"words":[["The",3.9,3.97],["girl",3.98,4.27],["who",4.28,4.43],["had",4.44,4.79],["the",4.8,5.03],["courage",5.04,5.41],["to",5.42,5.5],["be",5.51,5.71],["weird",5.72,6.14],["and",6.15,6.61],["whimsical.",6.62,7.22]]},{"text":"But I was also quiet.","start":8.08,"end":10.82,"words":[["But",8.08,8.21],["I",8.22,8.36],["was",8.37,8.67],["also",8.68,9.36],["quiet.",9.81,10.82]]},{"text":"Shy.","start":10.83,"end":11.66,"words":[["Shy.",10.83,11.66]]},{"text":"And for as long as I can remember, that’s how people described me.","start":12.05,"end":16.84,"words":[["And",12.05,12.33],["for",12.34,12.52],["as",12.53,12.72],["long",12.73,12.88],["as",12.89,13.02],["I",13.03,13.1],["can",13.11,13.32],["remember,",13.33,14.03],["that’s",14.43,14.96],["how",15.27,15.49],["people",15.5,15.92],["described",15.93,16.49],["me.",16.5,16.84]]},{"text":"So much so that being labelled as quiet slowly clouded my memory of that little brave girl I was.","start":17.77,"end":25.38,"words":[["So",17.77,18.06],["much",18.07,18.35],["so",18.36,18.73],["that",18.74,19.1],["being",19.11,19.4],["labelled",19.41,19.92],["as",19.93,20.16],["quiet",20.17,20.96],["slowly",20.97,21.8],["clouded",21.81,22.34],["my",22.35,22.55],["memory",22.56,23.2],["of",23.21,23.33],["that",23.34,23.71],["little",23.72,24.12],["brave",24.13,24.39],["girl",24.4,24.58],["I",24.59,24.74],["was.",24.75,25.38]]},{"text":"And the more people describing me as a quiet person, the more afraid I become of not being so.","start":26.0,"end":32.69,"words":[["And",26.0,26.3],["the",26.31,26.39],["more",26.4,26.71],["people",26.72,27.4],["describing",27.41,28.06],["me",28.07,28.23],["as",28.24,28.52],["a",28.53,28.56],["quiet",28.57,28.93],["person,",28.94,29.6],["the",30.04,30.13],["more",30.14,30.41],["afraid",30.42,30.82],["I",30.83,31.07],["become",31.08,31.73],["of",31.74,31.93],["not",31.94,32.19],["being",32.2,32.4],["so.",32.41,32.69]]},{"text":"I remember a family gathering when I wanted to let my talkative side out, but I was afraid.","start":33.7,"end":42.23,"words":[["I",33.7,34.03],["remember",34.04,34.95],["a",34.96,35.04],["family",35.05,35.57],["gathering",35.58,36.31],["when",37.17,37.29],["I",37.3,37.42],["wanted",37.43,37.8],["to",37.81,37.92],["let",37.93,38.13],["my",38.14,38.38],["talkative",38.39,38.84],["side",38.85,39.2],["out,",39.21,39.64],["but",40.21,40.99],["I",41.0,41.14],["was",41.15,41.61],["afraid.",41.62,42.23]]},{"text":"In my head, I thought, “They will definitely say something about me not being so quiet anymore”, and that scared me.","start":43.06,"end":51.77,"words":[["In",43.06,43.24],["my",43.25,43.52],["head,",43.53,43.79],["I",43.8,43.98],["thought,",43.99,44.66],["“They",45.29,45.5],["will",45.51,45.76],["definitely",45.77,46.56],["say",46.57,46.79],["something",46.8,47.18],["about",47.19,47.43],["me",47.44,47.97],["not",47.98,48.23],["being",48.24,48.39],["so",48.4,48.61],["quiet",48.62,48.98],["anymore”,",48.99,49.54],["and",50.35,50.57],["that",50.58,50.88],["scared",50.89,51.32],["me.",51.33,51.77]]},{"text":"When I finally noticed, I realised I was stuck in this loop of feeling the need to live up to a label I was given.","start":52.47,"end":60.59,"words":[["When",52.47,52.64],["I",52.65,52.85],["finally",52.86,53.28],["noticed,",53.29,53.93],["I",53.94,54.38],["realised",54.75,55.35],["I",55.36,55.53],["was",55.95,56.08],["stuck",56.09,56.49],["in",56.5,56.68],["this",56.69,56.92],["loop",56.93,57.23],["of",57.24,57.44],["feeling",57.45,58.14],["the",58.15,58.23],["need",58.24,58.59],["to",58.6,58.8],["live",58.81,59.02],["up",59.03,59.17],["to",59.18,59.37],["a",59.38,59.42],["label",59.43,59.71],["I",59.72,59.77],["was",59.78,60.08],["given.",60.09,60.59]]},{"text":"Though, at the same time, I also embrace my quiet self as a part of me.","start":61.4,"end":66.05,"words":[["Though,",61.4,61.55],["at",61.56,61.7],["the",61.71,61.78],["same",61.79,62.08],["time,",62.09,62.52],["I",62.53,62.73],["also",62.74,62.95],["embrace",62.96,63.49],["my",63.5,64.11],["quiet",64.12,64.46],["self",64.47,64.95],["as",64.96,65.32],["a",65.33,65.42],["part",65.43,65.7],["of",65.71,65.76],["me.",65.77,66.05]]},{"text":"An important one, actually.","start":66.88,"end":68.33,"words":[["An",66.88,67.0],["important",67.01,67.58],["one,",67.59,67.72],["actually.",67.73,68.33]]},{"text":"It allows me to be a good listener, a good observer.","start":68.85,"end":72.67,"words":[["It",68.85,68.98],["allows",68.99,69.36],["me",69.37,69.49],["to",69.5,69.6],["be",69.61,69.77],["a",69.78,69.84],["good",69.85,70.08],["listener,",70.09,70.73],["a",71.36,71.46],["good",71.47,71.84],["observer.",71.85,72.67]]},{"text":"But sometimes, I also wonder:","start":73.23,"end":75.89,"words":[["But",73.23,73.4],["sometimes,",73.41,74.18],["I",74.19,74.34],["also",74.35,75.03],["wonder:",75.43,75.89]]},{"text":"If they had called me the loud, confident kid, would I have become her instead?","start":76.0,"end":81.26,"words":[["If",76.0,76.21],["they",76.22,76.35],["had",76.36,76.61],["called",76.62,76.9],["me",76.91,77.11],["the",77.12,77.22],["loud,",77.23,78.01],["confident",78.02,78.61],["kid,",78.62,78.86],["would",79.58,79.8],["I",79.81,79.85],["have",79.86,80.12],["become",80.13,80.49],["her",80.5,80.64],["instead?",80.65,81.26]]},{"text":"Am I really quiet?","start":81.97,"end":83.82,"words":[["Am",81.97,82.24],["I",82.25,82.6],["really",82.61,82.93],["quiet?",82.94,83.82]]},{"text":"Or did I just become what I was called?","start":84.53,"end":87.85,"words":[["Or",84.53,85.08],["did",85.55,85.77],["I",85.78,85.89],["just",85.9,86.2],["become",86.21,86.87],["what",86.88,87.04],["I",87.05,87.11],["was",87.12,87.37],["called?",87.38,87.85]]}];
+</script>
+  <script>
+/* ------------------------------------------------------------------
+   Recording Labels — Intro audio landing page
+   Flow: "Welcome, friends" → "This is" → logo → player (circle).
+   Playing the audio writes each sentence into the circle, line by line,
+   in time with the voice, then fades it out before the next one.
+------------------------------------------------------------------- */
+(function () {
+  "use strict";
+
+  // ---- Timings you may want to tweak -------------------------------
+  // Greeting shown in the circle before the story (letters fade in one by one)
+  const GREETING = [["Welcome, friends"]];
+  const PROMPT = [
+    ["Tap play whenever you\u2019re ready"],
+    ["for a story that inspired the"],
+    ["creation of Recording Labels."],
+  ];
+  const INTRO_LETTER = 0.055;  // s between letters
+  const INTRO_HOLD = 2.4;      // s "Welcome, friends" stays once written
+  const INTRO_FADE = 0.6;      // s fade between greeting and prompt
+
+  const FADE_MIN = 0.25;   // s — shortest fade-out between sentences
+  const FADE_MAX = 0.6;    // s — longest fade-out between sentences
+  const DESIGN_W = 430, DESIGN_H = 932;
+  // Pink dot orbit: centre + radius of the hand-drawn circle (design px)
+  const RING_CX = 215.39, RING_CY = 439.31, RING_R = 192;
+  const RING_GRAB = 34;   // px either side of the ring that counts as a drag
+
+  // ---- Elements -----------------------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const stage = $("stage");
+  const audio = $("audio");
+  const circleText = $("circleText");
+  const fullText = $("fullText");
+  const timeEl = $("time");
+  const dotPink = $("dotPink");
+  const scrub = $("scrub");
+  const playBtns = [$("btnPlay"), $("btnPlayFull")];
+  const S = window.TRANSCRIPT || [];
+
+  // ---- Fit the 430×932 design to any screen -------------------------
+  function fit() {
+    const vw = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    const s = Math.min(vw / DESIGN_W, vh / DESIGN_H);
+    stage.style.setProperty("--scale", s);
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("orientationchange", fit);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", fit);
+
+  // ---- Screens ------------------------------------------------------
+  let current = null;
+  function show(id) {
+    document.querySelectorAll(".screen").forEach((el) => {
+      const on = el.id === id;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+    current = id;
+    if (id === "s-full") scrollToCurrent(true);
+  }
+
+  // ---- Greeting in the circle --------------------------------------
+  const circleIntro = $("circleIntro");
+  let introRaf = 0, introDone = false;
+  function buildLetters(lines, t0) {
+    const frag = document.createDocumentFragment();
+    const chars = [];
+    let k = 0;
+    lines.forEach(([text]) => {
+      const ln = document.createElement("span");
+      ln.className = "line";
+      Array.from(text).forEach((chr) => {
+        const c = document.createElement("span");
+        c.className = "ch";
+        c.textContent = chr;
+        ln.appendChild(c);
+        if (chr !== " ") chars.push({ el: c, t: t0 + k * INTRO_LETTER + jitter(k + 7) });
+        k++;
+      });
+      frag.appendChild(ln);
+    });
+    return { frag, chars, end: t0 + k * INTRO_LETTER };
+  }
+  function runGreeting() {
+    const start = performance.now() / 1000;
+    let phase = 0, set = null, fadeAt = 0;
+    const begin = (lines, t0) => {
+      circleIntro.innerHTML = "";
+      circleIntro.style.opacity = 1;
+      set = buildLetters(lines, t0);
+      circleIntro.appendChild(set.frag);
+    };
+    begin(GREETING, 0.3);
+    fadeAt = set.end + INTRO_HOLD;
+    const tick = () => {
+      if (introDone) return;
+      const t = performance.now() / 1000 - start;
+      if (phase === 0 && t >= fadeAt) {
+        circleIntro.style.opacity = Math.max(0, 1 - (t - fadeAt) / INTRO_FADE);
+        if (t >= fadeAt + INTRO_FADE) { phase = 1; begin(PROMPT, t + 0.15); }
+      }
+      for (const c of set.chars) {
+        const p = Math.min(1, Math.max(0, (t - c.t) / LETTER_FADE));
+        const o = p <= 0 ? 0 : easeOut(p);
+        if (c.o !== o) { c.el.style.opacity = o.toFixed(3); c.o = o; }
+      }
+      introRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function endGreeting() {
+    if (introDone) return;
+    introDone = true;
+    cancelAnimationFrame(introRaf);
+    circleIntro.style.transition = "opacity 0.35s ease";
+    circleIntro.style.opacity = 0;
+    setTimeout(() => { circleIntro.innerHTML = ""; }, 400);
+  }
+
+  // ---- Sentence timing windows -------------------------------------
+  // Each sentence is written while it is spoken, then fades out.
+  // If the next sentence starts right away, its writing waits for the fade.
+  const HOLD_MAX = 0.35;    // s the finished sentence rests before fading
+  S.forEach((s, i) => {
+    const next = S[i + 1];
+    const gap = next ? next.start - s.end : FADE_MAX + HOLD_MAX;
+    s.hold = Math.min(HOLD_MAX, Math.max(0, gap - FADE_MIN));
+    s.fade = Math.min(FADE_MAX, Math.max(FADE_MIN, gap - s.hold));
+    s.fadeStart = s.end + s.hold;
+    s.fadeEnd = s.fadeStart + s.fade;
+  });
+  S.forEach((s, i) => {
+    const prev = S[i - 1];
+    s.showStart = prev ? Math.max(s.start, prev.fadeEnd) : s.start;
+  });
+
+  // ---- Lay out each sentence into lines (width 170px) ---------------
+  const measure = document.createElement("div");
+  measure.className = "measure";
+  stage.appendChild(measure);
+
+  function layoutSentence(s) {
+    measure.innerHTML = "";
+    const spans = s.words.map(([w], i) => {
+      const sp = document.createElement("span");
+      sp.textContent = w;
+      measure.appendChild(sp);
+      if (i < s.words.length - 1) measure.appendChild(document.createTextNode(" "));
+      return sp;
+    });
+    // Break into lines ourselves: never a line with only one word,
+    // lines kept close in length (balanced, as the text is centred).
+    const lines = breakLines(spans);
+    // build line elements; every letter is its own span with a start time
+    // spread across the moment its word is spoken
+    const chars = [];
+    lines.forEach((ln) => {
+      const el = document.createElement("span");
+      el.className = "line";
+      ln.words.forEach((wi, k) => {
+        const [word, ws, we] = s.words[wi];
+        const letters = Array.from(word);
+        letters.forEach((chr, j) => {
+          const c = document.createElement("span");
+          c.className = "ch";
+          c.textContent = chr;
+          el.appendChild(c);
+          const t = Math.max(s.showStart, ws + (j / letters.length) * Math.max(0.08, we - ws));
+          chars.push({ el: c, t: t + jitter(wi * 31 + j) });
+        });
+        if (k < ln.words.length - 1) el.appendChild(document.createTextNode(" "));
+      });
+      ln.el = el;
+    });
+    chars.sort((a, b) => a.t - b.t);
+    s.lines = lines;
+    s.chars = chars;
+    s.lit = 0;
+  }
+
+  // small, repeatable timing irregularity so letters don't arrive like a machine
+  function jitter(seed) {
+    const x = Math.sin(seed * 12.9898) * 43758.5453;
+    return ((x - Math.floor(x)) - 0.5) * 0.05; // ±25 ms
+  }
+
+  const CIRCLE_W = 170;      // text box width in the design
+  const CIRCLE_W_MAX = 200;  // allowed only if 170 can't avoid a one-word line
+  function breakLines(spans) {
+    const n = spans.length;
+    const w = spans.map((sp) => sp.getBoundingClientRect().width);
+    const sp = document.createElement("span");
+    sp.style.whiteSpace = "pre";
+    sp.textContent = " ";
+    measure.appendChild(sp);
+    const space = sp.getBoundingClientRect().width;
+    const scale = measure.getBoundingClientRect().width / CIRCLE_W || 1; // stage scale
+    const W = w.map((x) => x / scale), SP = space / scale;
+    const lineW = (a, b) => { // words a..b-1
+      let t = 0;
+      for (let k = a; k < b; k++) t += W[k];
+      return t + SP * (b - a - 1);
+    };
+    const solve = (maxW) => {
+      // dp[i] = best cost for words 0..i-1
+      const dp = new Array(n + 1).fill(Infinity), from = new Array(n + 1).fill(-1);
+      dp[0] = 0;
+      for (let b = 1; b <= n; b++) {
+        for (let a = b - 1; a >= 0; a--) {
+          const lw = lineW(a, b);
+          if (lw > maxW && b - a > 1) break;
+          if (lw > maxW) continue;
+          if (n > 1 && b - a < 2) continue;       // no one-word lines
+          const slack = CIRCLE_W - lw;
+          const c = dp[a] + slack * slack + 400;  // +400 per line: prefer fewer lines
+          if (c < dp[b]) { dp[b] = c; from[b] = a; }
+        }
+      }
+      if (!isFinite(dp[n])) return null;
+      const out = [];
+      for (let b = n; b > 0; b = from[b]) {
+        const a = from[b], words = [];
+        for (let k = a; k < b; k++) words.push(k);
+        out.unshift({ words });
+      }
+      return out;
+    };
+    for (let mw = CIRCLE_W; mw <= CIRCLE_W_MAX; mw += 10) {
+      const r = solve(mw);
+      if (r) return r;
+    }
+    // fallback: plain greedy wrapping
+    const out = [];
+    let cur = [], cw = 0;
+    W.forEach((x, k) => {
+      const add = cur.length ? SP + x : x;
+      if (cur.length && cw + add > CIRCLE_W) { out.push({ words: cur }); cur = [k]; cw = x; }
+      else { cur.push(k); cw += add; }
+    });
+    if (cur.length) out.push({ words: cur });
+    return out;
+  }
+
+  // ---- Render the circle at time t ----------------------------------
+  // Letters arrive one by one and settle in softly (opacity eases in).
+  const LETTER_FADE = 0.55;   // s for each letter to fully appear
+  const easeOut = (x) => 1 - Math.pow(1 - x, 2.2);
+  let shownIndex = -1;
+  function sentenceForCircle(t) {
+    for (let i = 0; i < S.length; i++) {
+      if (t >= S[i].showStart && t < S[i].fadeEnd) return i;
+    }
+    return -1;
+  }
+
+  function renderCircle(t) {
+    const i = sentenceForCircle(t);
+    if (i !== shownIndex) {
+      circleText.innerHTML = "";
+      shownIndex = i;
+      if (i >= 0) {
+        const s = S[i];
+        if (!s.lines) layoutSentence(s);
+        s.lines.forEach((ln) => circleText.appendChild(ln.el));
+      }
+    }
+    if (i < 0) return;
+    const s = S[i];
+    for (const c of s.chars) {
+      const p = Math.min(1, Math.max(0, (t - c.t) / LETTER_FADE));
+      const o = p <= 0 ? 0 : easeOut(p);
+      if (c.o !== o) { c.el.style.opacity = o.toFixed(3); c.o = o; }
+    }
+    const op = t <= s.fadeStart ? 1 : Math.max(0, 1 - (t - s.fadeStart) / s.fade);
+    circleText.style.opacity = op;
+  }
+
+  // ---- Full transcript ---------------------------------------------
+  // Letters light up one by one inside the sentence being spoken,
+  // each softening from dim to bright (CSS colour transition).
+  const charEls = [];
+  const sentEls = S.map((s, i) => {
+    const sp = document.createElement("span");
+    sp.className = "sent";
+    charEls[i] = [];
+    s.words.forEach(([w, ws, we], k) => {
+      const letters = Array.from(w);
+      letters.forEach((chr, j) => {
+        const c = document.createElement("span");
+        c.className = "ch";
+        c.textContent = chr;
+        sp.appendChild(c);
+        charEls[i].push({ el: c, t: ws + (j / letters.length) * Math.max(0.08, we - ws) + jitter(k * 31 + j) });
+      });
+      if (k < s.words.length - 1) sp.appendChild(document.createTextNode(" "));
+    });
+    charEls[i].sort((a, b) => a.t - b.t);
+    if (i < S.length - 1) sp.appendChild(document.createTextNode(" "));
+    fullText.appendChild(sp);
+    return sp;
+  });
+  let fullIndex = -1;   // sentence being spoken (or last spoken)
+  // every letter of the story in spoken order; once spoken it stays bright
+  const allChars = [].concat(...charEls).sort((x, y) => x.t - y.t);
+  let litCount = 0;     // letters lit so far (from the start)
+  function sentenceForFull(t) {
+    let idx = -1;
+    for (let i = 0; i < S.length; i++) if (t >= S[i].start) idx = i;
+    return idx;
+  }
+  function renderFull(t) {
+    const i = sentenceForFull(t);
+    if (i !== fullIndex) {
+      if (fullIndex >= 0) sentEls[fullIndex].classList.remove("current");
+      fullIndex = i;
+      if (i >= 0) {
+        sentEls[i].classList.add("current");
+        scrollToCurrent(false);
+      }
+    }
+    // light every letter whose moment has passed; dim only if someone seeks back
+    let lit = litCount;
+    while (lit < allChars.length && t >= allChars[lit].t) lit++;
+    while (lit > 0 && t < allChars[lit - 1].t) lit--;
+    if (lit !== litCount) {
+      for (let k = Math.min(lit, litCount); k < Math.max(lit, litCount); k++) {
+        allChars[k].el.classList.toggle("on", k < lit);
+      }
+      litCount = lit;
+    }
+  }
+  function scrollToCurrent(instant) {
+    const el = sentEls[fullIndex];
+    if (!el || current !== "s-full") return;
+    const box = fullText;
+    const top = el.offsetTop - box.offsetTop;
+    const bottom = top + el.offsetHeight;
+    if (top < box.scrollTop || bottom > box.scrollTop + box.clientHeight) {
+      box.scrollTo({ top: Math.max(0, top - 22), behavior: instant ? "auto" : "smooth" });
+    }
+  }
+
+  // ---- Time + progress ---------------------------------------------
+  const fmt = (sec) => {
+    sec = Math.max(0, Math.floor(sec || 0));
+    return Math.floor(sec / 60) + ":" + String(sec % 60).padStart(2, "0");
+  };
+  const duration = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 88.9);
+
+  function renderTime(t) {
+    timeEl.textContent = fmt(t) + " / " + fmt(duration());
+    const p = Math.min(1, Math.max(0, t / duration()));
+    // start at 12 o'clock, travel clockwise a full 360°
+    const a = p * Math.PI * 2;
+    const x = RING_CX + RING_R * Math.sin(a) - 12.5;
+    const y = RING_CY - RING_R * Math.cos(a) - 12.5;
+    dotPink.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
+    scrub.setAttribute("aria-valuenow", Math.round(t));
+    scrub.setAttribute("aria-valuemax", Math.round(duration()));
+  }
+
+  function render() {
+    const t = audio.currentTime;
+    renderCircle(t);
+    renderFull(t);
+    renderTime(t);
+  }
+
+  // ---- Playback -----------------------------------------------------
+  let raf = 0;
+  function loop() {
+    render();
+    raf = requestAnimationFrame(loop);
+  }
+  function setPlayingUI(playing) {
+    playBtns.forEach((b) => {
+      b.classList.toggle("is-playing", playing);
+      b.querySelector(".label").textContent = playing ? "Pause" : "Play";
+      b.setAttribute("aria-label", playing ? "Pause" : "Play");
+    });
+  }
+  // The vinyl is mixed into the audio file, so Play simply starts it.
+  function toggle() {
+    if (audio.paused) {
+      endGreeting();
+      if (audio.ended) audio.currentTime = 0;
+      const p = audio.play();
+      if (p && p.catch) p.catch(() => setPlayingUI(false));
+    } else {
+      audio.pause();
+    }
+  }
+  playBtns.forEach((b) => b.addEventListener("click", toggle));
+
+  audio.addEventListener("play", () => {
+    setPlayingUI(true);
+    cancelAnimationFrame(raf);
+    loop();
+  });
+  audio.addEventListener("pause", () => {
+    setPlayingUI(false);
+    cancelAnimationFrame(raf);
+    render();
+  });
+  audio.addEventListener("ended", () => {
+    setPlayingUI(false);
+    cancelAnimationFrame(raf);
+    render();
+  });
+  ["loadedmetadata", "durationchange", "seeked", "timeupdate"].forEach((ev) =>
+    audio.addEventListener(ev, () => { if (audio.paused) render(); })
+  );
+
+  // ---- Scrubbing: drag the pink dot around the circle ----------------
+  const player = $("s-player");
+  function toDesign(e) {
+    const r = stage.getBoundingClientRect();
+    const s = r.width / DESIGN_W;
+    return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s };
+  }
+  let lastP = 0;
+  function seekFromPointer(e) {
+    const { x, y } = toDesign(e);
+    let a = Math.atan2(x - RING_CX, -(y - RING_CY));   // 0 at top, clockwise
+    if (a < 0) a += Math.PI * 2;
+    let p = a / (Math.PI * 2);
+    // don't jump across 12 o'clock while dragging
+    if (lastP > 0.8 && p < 0.2) p = 1;
+    else if (lastP < 0.2 && p > 0.8) p = 0;
+    lastP = p;
+    audio.currentTime = Math.min(p, 0.9999) * duration();
+    render();
+  }
+  let dragging = false;
+  player.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    const { x, y } = toDesign(e);
+    const d = Math.hypot(x - RING_CX, y - RING_CY);
+    if (Math.abs(d - RING_R) > RING_GRAB) return;
+    dragging = true;
+    lastP = audio.currentTime / duration();
+    player.setPointerCapture(e.pointerId);
+    seekFromPointer(e);
+  });
+  player.addEventListener("pointermove", (e) => { if (dragging) seekFromPointer(e); });
+  const endDrag = () => { dragging = false; };
+  player.addEventListener("pointerup", endDrag);
+  player.addEventListener("pointercancel", endDrag);
+  scrub.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") audio.currentTime = Math.min(duration(), audio.currentTime + 5);
+    else if (e.key === "ArrowLeft") audio.currentTime = Math.max(0, audio.currentTime - 5);
+    else return;
+    e.preventDefault();
+    render();
+  });
+
+  // ---- Expand / contract -------------------------------------------
+  $("btnExpand").addEventListener("click", () => show("s-full"));
+  $("btnContract").addEventListener("click", () => show("s-player"));
+
+  // ---- Keyboard: space toggles play once the player is showing ------
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space" && (current === "s-player" || current === "s-full") &&
+        document.activeElement.tagName !== "BUTTON") {
+      e.preventDefault();
+      toggle();
+    }
+  });
+
+  // ---- Start --------------------------------------------------------
+  function relayout() {
+    // fonts can change line breaks: re-measure sentences
+    S.forEach((s) => { s.lines = null; s.measured = false; });
+    shownIndex = -1;
+    render();
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+
+  render();
+  show("s-player");
+  // start the greeting once the page (and fonts) have loaded, so nobody misses it
+  let greetingStarted = false;
+  const startGreeting = () => { if (!greetingStarted && !introDone) { greetingStarted = true; runGreeting(); } };
+  const whenReady = Promise.all([
+    new Promise((r) => (document.readyState === "complete" ? r() : window.addEventListener("load", r, { once: true }))),
+    document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve(),
+  ]);
+  whenReady.then(() => setTimeout(startGreeting, 250));
+  setTimeout(startGreeting, 2500);   // don't wait forever on a slow connection
+})();
+</script>
+</body>
+</html>
